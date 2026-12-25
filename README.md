@@ -76,7 +76,29 @@ A custom campaign can choose from calculator, task planner, knowledge search, ti
 ollama pull llama3.2:3b
 ```
 
-Ensure Ollama is running (default port 11434). In **The Brain** quest, choose the Ollama engine and enter the exact installed model name. The local Node server proxies requests to the fixed loopback Ollama service. The LLM produces a JSON plan, the runtime validates and caps tool calls, and the model synthesizes grounded output from observations. Small local models can return invalid JSON or incorrect outputs; test and verify them. Memory is optional and bounded to four recent interactions in the UI.
+Ensure Ollama is running (default port 11434). Open the **local** Academy at http://127.0.0.1:4173 (not the hosted demo). In **The Brain** quest or **Agent lab**, click **Check Ollama connection**, choose Ollama, and enter an exact model name from the installed model list. The local Node server uses Ollama's loopback endpoint and structured JSON tool selection. The runtime validates and caps tool calls and preserves the original evidence, then asks the model to synthesize a grounded report. If model tool selection is malformed or empty, a trace warning identifies the deterministic planner fallback; final synthesis still uses Ollama. It does not silently switch the whole run to offline mode. Test and verify model outputs. Memory is optional and bounded to four recent interactions in the UI.
+
+### Troubleshooting Ollama (Windows)
+
+Open a PowerShell terminal and run:
+
+```powershell
+ollama --version
+ollama list
+Invoke-RestMethod http://127.0.0.1:11434/api/tags
+```
+
+If no model is installed, run `ollama pull llama3.2:3b`. If the API is unreachable, start the Ollama desktop app (or run `ollama serve` in another terminal if no server is already running). A port-already-in-use message usually means the service is already running; check the tags endpoint before starting a second server.
+
+Try a small inference directly before running AgentCraft:
+
+```powershell
+ollama run llama3.2:3b "Reply with OK"
+```
+
+Start AgentCraft with `npm start`, open http://127.0.0.1:4173, and check its model connection. Select the exact model name shown in Agent Lab; it may differ from the default. On first load or CPU-only computers, generation may take time. Each model request has a five-minute timeout; the agent displays planning, tool execution, and report-generation progress. If Ollama reports insufficient memory, use a smaller locally installed model and shorter input. Do not expose Ollama to the public internet.
+
+The hosted preview deliberately does not connect to your computer's model. Export a progress backup from its Field guide and import it in the local app if you began a campaign there. Browser progress is origin-specific: keep using the same localhost/127.0.0.1 address you previously used to preserve existing local progress. After updating the Academy repository, restart its Node server and re-export any previously downloaded agents to use the updated runtime.
 
 ## Architecture
 

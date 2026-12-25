@@ -14,15 +14,15 @@ export async function makeAgentFiles(raw){const c=createConfig(raw);const engine
  "engine.mjs":engine,
  "package.json":JSON.stringify({name:safeName(c.name),version:"0.1.0",private:true,type:"module",engines:{node:">=20"},scripts:{start:"node agent.mjs",test:"node --test"}},null,2)+"\n",
  "agent.mjs":`import {readFile} from "node:fs/promises";
-import {runAgent} from "./engine.mjs";
+import {runAgent,ollamaGenerate,ollamaModels} from "./engine.mjs";
 const config=JSON.parse(await readFile(new URL("./agent.json",import.meta.url),"utf8"));
 const args=process.argv.slice(2);
 if(args.includes("--offline"))config.engine="offline";
 if(args.includes("--ollama"))config.engine="ollama";
 const fileIndex=args.indexOf("--file");
 const input=fileIndex>=0?await readFile(args[fileIndex+1],"utf8"):args.filter(x=>!["--offline","--ollama"].includes(x)).join(" ")||config.inputExample;
-async function infer(prompt,model){const r=await fetch("http://127.0.0.1:11434/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,prompt,stream:false}),signal:AbortSignal.timeout(120000)});if(!r.ok)throw Error("Ollama returned "+r.status);return (await r.json()).response}
-try{const result=await runAgent(config,input,{infer});console.log(result.output);console.log("\\nTRACE",JSON.stringify(result.trace,null,2))}catch(e){console.error(e.message);process.exitCode=1}
+if(config.engine==="ollama"){const health=await ollamaModels();if(!health.connected){console.error(health.error);process.exit(1)}if(!health.models.includes(config.model)&&!health.models.includes(config.model+":latest")){console.error("Model not installed: "+config.model+". Installed: "+(health.models.join(", ")||"none"));process.exit(1)}}
+try{const result=await runAgent(config,input,{infer:ollamaGenerate,onProgress:message=>console.error(message)});console.log(result.output);console.log("\\nTRACE",JSON.stringify(result.trace,null,2))}catch(e){console.error(e.message);process.exitCode=1}
 `,
  "agent.test.mjs":`import test from "node:test";
 import assert from "node:assert/strict";
@@ -60,7 +60,7 @@ ollama pull ${c.model.replace(/[^a-zA-Z0-9:._/-]/g,"")}
 npm start -- --ollama --file example.txt
 \`\`\`
 
-The offline mode runs actual allowlisted deterministic functions. It is not a language model. Ollama adds model-based JSON planning and grounded synthesis; model outputs may be incorrect. The CLI writes the execution trace to stdout. This starter stores no long-term memory between CLI invocations.
+The offline mode runs actual allowlisted deterministic functions. It is not a language model. Ollama adds structured model-based tool selection and grounded synthesis; model outputs may be incorrect. The CLI writes the execution trace to stdout. This starter stores no long-term memory between CLI invocations.
 
 ## Architecture
 Input → bounded plan → selected tools → observations → report + trace

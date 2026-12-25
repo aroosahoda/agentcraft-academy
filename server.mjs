@@ -1,4 +1,5 @@
 import {createServer} from "node:http";
+import {ollamaModels,ollamaGenerate,TOOL_LIST} from "./dist/engine.mjs";
 import {readFile,writeFile,mkdir,mkdtemp,rm} from "node:fs/promises";
 import {join,resolve,extname,basename} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -22,11 +23,13 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url,origin),method=req.method;
   // Loopback server with origin check on every mutating request. No cross-origin API access.
   if(method==="POST"&&req.headers.origin!==origin&&req.headers.origin!=="http://localhost:"+port)return json(res,403,{error:"Origin not allowed"});
-  if(method==="GET"&&url.pathname==="/api/info"){const login=await ghUser();return json(res,200,{local:true,github:!!login,login})}
+  if(method==="GET"&&url.pathname==="/api/info")return json(res,200,{local:true});
+  if(method==="GET"&&url.pathname==="/api/github"){const login=await ghUser();return json(res,200,{github:!!login,login})}
+  if(method==="GET"&&url.pathname==="/api/ollama/status")return json(res,200,await ollamaModels());
   if(method==="POST"&&url.pathname==="/api/ollama"){
-   const {prompt,model}=await body(req);if(typeof prompt!=="string"||prompt.length>100000||typeof model!=="string"||!/^[a-zA-Z0-9_./:-]{1,120}$/.test(model))return json(res,400,{error:"Invalid prompt or model"});
-   let response;try{response=await fetch("http://127.0.0.1:11434/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,model,stream:false}),signal:AbortSignal.timeout(120000)})}catch{return json(res,502,{error:"Cannot reach Ollama. Install it, start Ollama, and pull the selected model."})}
-   if(!response.ok)return json(res,502,{error:"Ollama returned HTTP "+response.status+". Check that the model is installed."});const j=await response.json();return json(res,200,{response:String(j.response||"")})
+   const {prompt,model,phase="response",tools=[]}=await body(req);
+   if(typeof prompt!=="string"||prompt.length>100000||typeof model!=="string"||!/^[a-zA-Z0-9_./:-]{1,120}$/.test(model)||model.startsWith("-")||!["plan","response"].includes(phase)||!Array.isArray(tools)||tools.some(t=>!TOOL_LIST.some(x=>x.id===t)))return json(res,400,{error:"Invalid prompt, model, phase or tools"});
+   try{return json(res,200,{response:await ollamaGenerate(prompt,model,{phase,tools})})}catch(error){return json(res,502,{error:safeError(error)})}
   }
   if(method==="POST"&&url.pathname==="/api/publish"){
    const {name,public:visible,files,confirmed}=await body(req);
