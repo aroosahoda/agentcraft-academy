@@ -34,7 +34,7 @@ npm test
 
 ## How to use the Academy
 
-1. Start a **custom campaign**, or choose **Chronos**, **AgentLens**, or **Research Scout**.
+1. Start a **custom campaign**, or choose **Study Planner**, **Calculator Helper**, or **Research Assistant**.
 2. Describe your agent's objective, sample input, and desired output. The app suggests relevant tools.
 3. Complete a concept lesson, practical task, and knowledge checkpoint in each quest.
 4. Use the **Agent lab** to test the current configuration and see a real execution trace.
@@ -60,9 +60,11 @@ The roadmap is adapted to the goal, template, selected tools, and learning exper
 
 ## Example campaigns
 
-- **Chronos:** investigate timestamped events, sort ISO-8601 timestamps, apply explicit clock offsets, and report evidence by input line. This is a scoped starting point for an evidence-driven cybersecurity investigation project; event graphs, competing hypotheses, independent evidence requests and full forensic analysis are future extensions.
-- **AgentLens:** inspect JSON-lines tool traces, count failures, flag latency and repeated calls, and propose diagnostics. This is a scoped diagnostic agent, not a finished framework-independent observability SDK. Add instrumentation, nested spans, replay storage and statistical evaluations after export.
-- **Research Scout:** retrieve matching source lines from a small knowledge base and produce a grounded research brief.
+- **Study Planner:** turn a learning goal into a practical checklist.
+- **Calculator Helper:** execute a simple arithmetic tool and verify the result.
+- **Research Assistant:** retrieve relevant source lines from a sample knowledge base.
+
+All starter campaigns are generic examples. Custom campaigns and their progress are stored in the user's browser; the app does not seed personal projects for new users.
 
 A custom campaign can choose from calculator, task planner, knowledge search, timeline investigator, trace analyzer, text analyzer, and a keyword-based custom rule tool. Toolsmith lets you write and test your own safe declarative rules. Extend `engine.mjs` with real domain-specific tools after export.
 
