@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Learn agent engineering by building and testing your own AI agent, one quest at a time.">
+<title>AgentCraft Academy · Your agent engineering adventure</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+<button class="brand" data-nav="home"><span class="brand-mark">✦</span><span>Agent<span class="accent">Craft</span><small>ACADEMY</small></span></button>
+<div class="nav-label">WORKSPACE</div>
+<nav aria-label="Main navigation">
+<button data-nav="home" class="nav active"><span>⌂</span> Command center</button>
+<button data-nav="roadmap" class="nav"><span>◈</span> Quest map <span class="nav-count" id="nav-progress">0/8</span></button>
+<button data-nav="playground" class="nav"><span>▷</span> Agent lab</button>
+<button data-nav="export" class="nav"><span>↗</span> Launch bay</button>
+</nav>
+<div class="nav-label">YOUR CAMPAIGNS</div>
+<div id="campaign-nav" class="campaign-nav"></div>
+<button class="new-side" data-action="new">＋ New campaign</button>
+<div class="side-bottom">
+<button data-nav="guide" class="nav"><span>?</span> Field guide</button>
+<div class="profile"><div class="avatar">✧</div><div><strong>Agent builder</strong><small id="rank">Level 1 · Recruit</small></div><span class="online"></span></div>
+</div>
+</aside>
+<div class="workspace">
+<header class="topbar"><button class="mobile-menu" data-action="menu" aria-label="Toggle navigation">☰</button><div class="breadcrumbs">Academy <span>/</span> <strong id="crumb">Command center</strong></div><div class="top-actions"><span class="local-pill"><span class="online"></span><span id="mode-label">Local progress</span></span><div class="xp-badge">⚡ <strong id="top-xp">0 XP</strong></div><button class="settings-btn" data-nav="guide" aria-label="Settings and guide">⚙</button></div></header>
+<main id="app" tabindex="-1"></main>
+<footer>AgentCraft Academy <span>•</span> Build to learn. Learn to build. <span class="footer-right">Your progress stays on this device.</span></footer>
+</div>
+</div>
+<dialog id="modal"><div id="modal-content"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.mjs"></script>
+</body></html>
