@@ -1,0 +1,147 @@
+# AgentCraft Academy
+
+**Build agents. Level up as you go.** A local-first, game-inspired workshop that turns an agent idea into a practical learning campaign and an independently runnable agent project.
+
+AgentCraft is designed for learners who want to understand agent engineering by building rather than copying an entire codebase. Start with your own objective, choose tools, learn the prerequisites one quest at a time, inspect actual executions, and export the resulting project.
+
+## Quick start
+
+### Requirements
+
+- Node.js **20 or newer** ([download](https://nodejs.org/))
+- Git or GitHub Desktop ([Git](https://git-scm.com/), [GitHub Desktop](https://desktop.github.com/))
+- A modern web browser
+
+No npm packages, paid API key, database, or model download is required for offline mode.
+
+### Windows (PowerShell), macOS, or Linux
+
+```bash
+git clone https://github.com/aroosahoda/agentcraft-academy.git
+cd agentcraft-academy
+npm start
+```
+
+Visit **http://127.0.0.1:4173**. Keep the terminal open while using the application. Stop with Ctrl+C.
+
+**GitHub Desktop + VS Code:** clone this repository in GitHub Desktop, open the cloned folder in VS Code, open its integrated terminal, and run `npm start`.
+
+Run checks:
+```bash
+npm run check
+npm test
+```
+
+## How to use the Academy
+
+1. Start a **custom campaign**, or choose **Chronos**, **AgentLens**, or **Research Scout**.
+2. Describe your agent's objective, sample input, and desired output. The app suggests relevant tools.
+3. Complete a concept lesson, practical task, and knowledge checkpoint in each quest.
+4. Use the **Agent lab** to test the current configuration and see a real execution trace.
+5. Complete the evaluation and review the final configuration.
+6. Download the standalone project in the **Launch bay**, or publish a new repository through GitHub CLI.
+
+You can maintain multiple campaigns. Progress, XP and configuration are saved in browser localStorage. The Field guide lets you export/import a progress backup or remove a campaign.
+
+## The quest map
+
+| Quest | Learn | Build |
+|---|---|---|
+| Blueprint | Agent fundamentals and measurable acceptance criteria | Agent goal, input and output |
+| The Brain | Model selection, prompts and uncertainty | System instructions, execution mode |
+| Toolsmith | Tool contracts, functions and input validation | Tool set, custom JSON rules, real tool test |
+| Memory Vault | Working memory, context and basic retrieval | Knowledge lines and memory preferences |
+| Orchestrator | Allowlisted planning and bounded execution | Tool-call budget and sample run |
+| Trial Grounds | Evaluation and repeatable checks | Input, expected phrase, pass/fail results |
+| Trace Detective | Observability and debugging | Inspect actual events and describe diagnostic evidence |
+| Launch | Reproducible packaging and publishing | Review and export runnable source and tests |
+
+The roadmap is adapted to the goal, template, selected tools, and learning experience. The foundational sequence stays consistent. Each quest adds a configuration or execution artifact, and edits to earlier configuration invalidate downstream checkpoint completion so you can re-test.
+
+## Example campaigns
+
+- **Chronos:** investigate timestamped events, sort ISO-8601 timestamps, apply explicit clock offsets, and report evidence by input line. This is a scoped starting point for an evidence-driven cybersecurity investigation project; event graphs, competing hypotheses, independent evidence requests and full forensic analysis are future extensions.
+- **AgentLens:** inspect JSON-lines tool traces, count failures, flag latency and repeated calls, and propose diagnostics. This is a scoped diagnostic agent, not a finished framework-independent observability SDK. Add instrumentation, nested spans, replay storage and statistical evaluations after export.
+- **Research Scout:** retrieve matching source lines from a small knowledge base and produce a grounded research brief.
+
+A custom campaign can choose from calculator, task planner, knowledge search, timeline investigator, trace analyzer, text analyzer, and a keyword-based custom rule tool. Toolsmith lets you write and test your own safe declarative rules. Extend `engine.mjs` with real domain-specific tools after export.
+
+## Runtime modes
+
+**Offline:** runs actual deterministic tool implementations without an LLM. The prompt is learning configuration only in offline mode. A small heuristic planner selects allowlisted tools and the report presents observations. No claim is made that this mode understands arbitrary natural language or implements a full autonomous agent.
+
+**Optional Ollama:** install [Ollama](https://ollama.com/), then run:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+Ensure Ollama is running (default port 11434). In **The Brain** quest, choose the Ollama engine and enter the exact installed model name. The local Node server proxies requests to the fixed loopback Ollama service. The LLM produces a JSON plan, the runtime validates and caps tool calls, and the model synthesizes grounded output from observations. Small local models can return invalid JSON or incorrect outputs; test and verify them. Memory is optional and bounded to four recent interactions in the UI.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  A[Describe agent] --> B[Campaign config and suggested tools]
+  B --> C[Eight interactive quests]
+  C --> D[Agent lab]
+  D --> E[Bounded planner]
+  E --> F[Allowlisted tools]
+  F --> G[Observations]
+  G --> H[Report and trace]
+  H --> I[Evaluation]
+  I -->|Revise| C
+  I -->|Ready| J[Standalone project ZIP]
+  J --> K[Run locally or publish]
+```
+
+```text
+agentcraft-academy/
+├── dist/
+│   ├── index.html       # application shell
+│   ├── styles.css       # responsive dashboard and game-style UI
+│   ├── app.mjs          # state, quests, agent lab, launch bay
+│   ├── engine.mjs       # reusable agent runtime and tools
+│   ├── lessons.mjs      # concepts, missions, checkpoints
+│   └── exporter.mjs     # standalone project and ZIP generator
+├── server.mjs           # local static server, Ollama + GitHub CLI API
+├── tests/               # dependency-free Node tests
+├── package.json
+└── README.md
+```
+
+The static frontend can be deployed on a static host with `dist/` as the publish directory. Static-only hosting supports offline agent runs, quest progression and ZIP export. It does **not** expose a local Ollama service or GitHub CLI from your computer. Do not expose the local server to public networks.
+
+## Publish your generated agent
+
+### In GitHub Desktop (no GitHub CLI required)
+
+1. Download the agent ZIP and extract it.
+2. Open the folder in VS Code. Read its README and run `npm start -- --offline` and `npm test`.
+3. Create a new local repository from that folder using GitHub Desktop.
+4. Commit the source and choose **Publish repository**.
+
+### Inside the Academy (optional GitHub CLI)
+
+Install [GitHub CLI](https://cli.github.com/), then authenticate in your own terminal:
+
+```bash
+gh auth login
+gh auth status
+```
+
+Open the local Academy, go to Launch bay, and refresh connection. Enter a **new** repository name, choose private or public (private by default), review the exported files, and confirm publishing. The app uses your existing GitHub CLI session to create a new repo and push a commit. It never asks for or stores a token. If the repo name exists, it must be changed; the app does not overwrite existing repositories.
+
+Publishing source code is different from deploying an agent API. The exported agent is a CLI application. You can add a web API or interface and deploy a Node.js service after export.
+
+## Safety, privacy and known limitations
+
+- The app is meant to run on loopback only; its API checks the Host and Origin and writes only known export filenames. GitHub operations require explicit confirmation. No arbitrary generated code is executed by the server.
+- Local browser progress, sample inputs, knowledge and optional memory remain on the device. Exported projects contain the configuration and example inputs, **not** memory. Avoid committing private or sensitive data.
+- Evaluation comprises output presence, tool budget, tool error and expected phrase checks. These are useful starter checks, not a guarantee of semantic correctness or production quality.
+- Video buttons open relevant topic searches; curated documentation links accompany each lesson.
+- The MVP supports a bounded library of tools and user-authored keyword rules, not arbitrary external APIs, autonomous coding, full vector RAG, professional trace infrastructure, or automatic cloud deployment for any agent idea. Extend the generated project for those needs.
+- Persistent browser state is origin-specific, so a hosted preview and a local setup have separate progress. Export/import a backup to transfer it.
+- For contributions, open an issue describing the new tool or quest, implement it with tests, and submit a PR.
+
+Built as a practical learning project for aspiring agent engineers.
