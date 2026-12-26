@@ -76,3 +76,45 @@ Extract the ZIP and open this folder in GitHub Desktop. Create a repository from
  ".gitignore":"node_modules/\n.env\n*.log\n.DS_Store\n"
 }}
 export async function downloadAgent(config){const files=await makeAgentFiles(config);const url=URL.createObjectURL(zipFiles(files));const a=document.createElement("a");a.href=url;a.download=safeName(config.name)+".zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+
+// Optional upgraded project. The original foundation export remains unchanged.
+export async function makeAdvancedFiles(config,advanced){
+ const {advancedRoadmap,cleanAdvanced}=await import("./advanced.mjs");
+ const a=cleanAdvanced(advanced,config);
+ if(a.done.length<4)throw Error("Complete the Engineer tier before exporting an upgraded project.");
+ const files=await makeAgentFiles(config);
+ files["advanced.mjs"]=await fetch(new URL("./advanced.mjs",import.meta.url)).then(r=>{if(!r.ok)throw Error("Advanced runtime source unavailable");return r.text()});
+ files["advanced.json"]=JSON.stringify({settings:a.settings,benchmarkReady:a.done.length>=5},null,2)+"\n";
+ files["ROADMAP.md"]=advancedRoadmap(config,a.settings);
+ files["advanced-cli.mjs"]=`import {readFile,writeFile} from "node:fs/promises";
+import {runAdvanced} from "./advanced.mjs";
+const config=JSON.parse(await readFile(new URL("./agent.json",import.meta.url),"utf8"));
+const {settings}=JSON.parse(await readFile(new URL("./advanced.json",import.meta.url),"utf8"));
+const args=process.argv.slice(2);
+function arg(flag){const i=args.indexOf(flag);if(i<0)return undefined;if(!args[i+1]||args[i+1].startsWith("--"))throw Error("Provide a value for "+flag);return args[i+1]}
+try{
+ const file=arg("--file"),query=arg("--query")??settings.query;
+ const result=runAdvanced(config,settings,file?await readFile(file,"utf8"):settings.records,query);
+ console.log(JSON.stringify(result,null,2));
+ const summary=arg("--save-summary");if(summary)await writeFile(summary,JSON.stringify({at:new Date().toISOString(),status:result.status,sourceIds:result.sourceIds,trace:result.trace},null,2)+"\\n",{flag:"wx"});
+ if(result.status!=="complete")process.exitCode=2;
+}catch(error){console.error(error.message);process.exitCode=1}
+`;
+ files["advanced.test.mjs"]=`import {readFile} from "node:fs/promises";
+import test from "node:test";
+import assert from "node:assert/strict";
+import {runAdvanced,evaluateAdvanced,safetyChecks} from "./advanced.mjs";
+const config=JSON.parse(await readFile(new URL("./agent.json",import.meta.url),"utf8"));
+const {settings,benchmarkReady}=JSON.parse(await readFile(new URL("./advanced.json",import.meta.url),"utf8"));
+test("advanced workflow executes",()=>{const r=runAdvanced(config,settings);assert.equal(r.status,"complete");assert.ok(r.observations.length>0);assert.ok(r.observations.length<=settings.budget)});
+test("advanced safety checks",()=>assert.ok(safetyChecks(config,settings).pass));
+test("learner benchmarks",{skip:!benchmarkReady},()=>{const r=evaluateAdvanced(config,settings);assert.ok(r.pass,JSON.stringify(r.checks))});
+`;
+ const pkg=JSON.parse(files["package.json"]);pkg.version=a.done.length===8?"1.0.0":"0.2.0";pkg.scripts.advanced="node advanced-cli.mjs";files["package.json"]=JSON.stringify(pkg,null,2)+"\n";
+ files["README.md"]+="\n## Advanced workshop\n\nThe Engineer/Architect export adds an offline, bounded, source-aware workflow to the original agent. The original Ollama CLI is unchanged. It does not implement arbitrary integrations or automatically infer new domain algorithms. See ROADMAP.md for your next coding tasks.\n\n```sh\nnpm run advanced\nnpm run advanced -- --file records.json --query \"search terms\"\nnpm run advanced -- --save-summary run-summary.json\nnpm test\n```\n\nInput file: JSON array of 1–20 objects with unique id and text fields. The advanced runtime uses lexical retrieval and fixed allowlisted tools, not an LLM. Write domain-specific tests as you extend advanced.mjs. The source IDs show which records were passed to tools, not automatic verification of every claim. Review agent.json, advanced.json and ROADMAP.md before sharing: these files include your intentionally configured sample data and learning notes, not past session logs.\n";
+ return files;
+}
+export async function downloadAdvanced(config,advanced){
+ const files=await makeAdvancedFiles(config,advanced),url=URL.createObjectURL(zipFiles(files)),a=document.createElement("a");
+ a.href=url;a.download=safeName(config.name)+"-advanced.zip";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+}

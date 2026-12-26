@@ -385,3 +385,40 @@ dialog::backdrop { background: rgba(3,12,29,.60); -webkit-backdrop-filter: blur(
   .sidebar,.topbar,dialog { background-color: #14243c; }
   .panel,.quest-card,.stage-btn { background-color: #192a46; }
 }
+
+/* Liquid-glass progression extension */
+.tier-section{margin:18px 0 25px}
+.tier-section .section-head{margin-bottom:12px;align-items:center}
+.tier-section .section-head p{margin:4px 0 0}
+.tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tier-card{display:flex;align-items:flex-start;text-align:left;gap:13px;min-width:0;padding:16px;position:relative;border-radius:20px;border:1px solid rgba(205,222,255,.26);background:linear-gradient(145deg,rgba(168,199,255,.16),rgba(80,104,160,.045) 60%),rgba(13,25,48,.43);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 9px 25px rgba(3,10,25,.19);color:var(--text);transition:transform .18s ease,border-color .18s ease;cursor:pointer}
+.tier-card:hover,.tier-card:focus-visible{transform:translateY(-2px);border-color:rgba(210,230,255,.65)}
+.tier-card h3{font-size:1rem;margin:0 0 4px}
+.tier-card p{font-size:.85rem;line-height:1.4;margin:0 0 9px;color:var(--muted)}
+.tier-card .quest-icon{flex-shrink:0}
+.tier-done{border-color:rgba(105,240,199,.5)}
+.tier-ready{border-color:rgba(168,198,255,.45)}
+.tier-locked .quest-icon{opacity:.62}
+.advanced-intro{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:start}
+.advanced-intro-list{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.advanced-intro-list>div{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:3px 8px;padding:10px;background:rgba(150,178,235,.075);border:1px solid rgba(200,220,255,.14);border-radius:13px}
+.advanced-intro-list small{grid-column:2;color:var(--muted)}
+.advanced-intro-list span{color:#b4d8ff;grid-row:span 2;font-size:20px}
+.advanced-track{margin:0 0 18px}
+.advanced-track h2{margin:7px 0 2px}
+.advanced-layout .stage-text small{white-space:normal;line-height:1.35}
+.advanced-layout .stage-btn{min-height:68px}
+.tier-heading{font-weight:700;font-size:13px;letter-spacing:.03em;color:#b7d3f5;padding:10px 8px 4px}
+.advanced-layout textarea,.advanced-lab textarea{min-height:165px;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.55}
+.advanced-layout .status,.advanced-lab .status{margin-top:14px}
+.workflow-strip{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.workflow-strip span{border:1px solid rgba(188,217,255,.3);background:rgba(146,178,255,.12);border-radius:14px;padding:8px 10px;font-weight:600;font-size:.85rem}
+.advanced-lab{margin-top:22px}
+.advanced-lab .section-head{align-items:flex-start}
+.advanced-launch{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.advanced-launch h2{margin:7px 0}
+.advanced-launch .row{flex-wrap:wrap}
+#modal input[type=file]{max-width:100%;padding:12px}
+@media(max-width:900px){.tier-card{gap:9px;padding:12px}.tier-card .quest-icon{width:35px;height:35px}.advanced-intro{grid-template-columns:1fr}}
+@media(max-width:650px){.tier-grid{grid-template-columns:1fr;gap:9px}.tier-card{align-items:center}.tier-card div{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.tier-card h3,.tier-card p{margin:0}.tier-card p{flex:1 1 120px}.tier-card .tag{margin-left:auto}.advanced-launch{display:block}.advanced-intro-list{grid-template-columns:1fr}.tier-section .section-head{flex-wrap:wrap;gap:10px}}
+@media(prefers-reduced-motion:reduce){.tier-card{transition:none}.tier-card:hover{transform:none}}

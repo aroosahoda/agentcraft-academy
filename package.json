@@ -1,14 +1,16 @@
 {
   "name": "agentcraft-academy",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "A local-first quest-driven workshop for learning agent engineering.",
-  "engines": {"node": ">=20"},
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "check": "node --check dist/engine.mjs && node --check dist/lessons.mjs && node --check dist/exporter.mjs && node --check dist/app.mjs && node --check server.mjs"
+    "check": "node --check dist/engine.mjs && node --check dist/lessons.mjs && node --check dist/exporter.mjs && node --check dist/app.mjs && node --check server.mjs && node --check dist/advanced.mjs"
   },
   "license": "UNLICENSED"
 }

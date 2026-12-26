@@ -169,3 +169,30 @@ Publishing source code is different from deploying an agent API. The exported ag
 - For contributions, open an issue describing the new tool or quest, implement it with tests, and submit a PR.
 
 Built as a practical learning project for aspiring agent engineers.
+
+## Continue to Advanced Mode (v0.2)
+
+After completing the eight Apprentice quests, select **Advanced path** or **Continue to Advanced Mode**. If you already exported an agent, use **Import existing agent** on the Command center and select its `agent.json`. This adds a new local campaign and marks the foundation as imported (not earned XP); it does not execute uploaded code or overwrite other campaigns.
+
+| Tier | Quests | What you build |
+| --- | --- | --- |
+| Apprentice | Blueprint through Launch | An independently runnable foundational agent |
+| Engineer | Data forge, Domain workshop, Evidence vault, Adaptive workflow | A source-aware runtime with validated structured inputs, domain tool, retrieval and a bounded controller |
+| Architect | Benchmark arena, Run archive, Safety gate, Release workshop | A repeatable test suite, local run summaries, input and tool-limits checks and a reviewed release |
+
+The advanced path selects a domain from your campaign tools and uses your objective and data. You may change the target capability and tool, subject to the allowlisted toolkit. Each lesson has a domain-specific practice task, learning-resource search, runnable checkpoint and XP; later quests unlock after successful checks. Editing an earlier artifact invalidates dependent progress. All campaign settings, samples and run summaries are browser-local. Use synthetic inputs and the backup tool before changing browsers or machines.
+
+**How to use it:** In Data forge, define the next capability and validate 1–20 JSON records with unique `id` and `text`. In Domain workshop, select your tool. In Evidence vault, search terms or use `*` to include all source records explicitly. The controller abstains when evidence is missing and permits only listed tools. For temporal data, the advanced tool preserves source IDs, corrects explicit line offsets and labels unknown offsets; host-clock estimation and cross-source relationships remain coding extensions. In Benchmark arena, review a draft case suite, add a correct expected tool-output phrase, and include an absent-evidence case. All Architect release checks must pass.
+
+Once Engineer is complete, **Download advanced ZIP** gives you the original runtime plus `advanced.mjs`, `advanced.json`, `advanced-cli.mjs`, `advanced.test.mjs` and `ROADMAP.md`. After extracting:
+
+```sh
+npm run advanced
+npm run advanced -- --file records.json --query "*"
+npm run advanced -- --save-summary run-summary.json
+npm test
+```
+
+The advanced lab runs the same offline module right inside the browser. The original foundation CLI still supports optional local Ollama. The advanced path uses deterministic retrieval and conditional routing, not an autonomous LLM or custom code executing in the browser. The exported roadmap guides additional domain coding, integration and deployment rather than claiming to implement them automatically. Engineer exports have a benchmark test skipped until Benchmark arena is passed; Architect exports include the learner's benchmark test. Publishing the advanced bundle via GitHub CLI is optional, requires explicit review, creates a new repository, and never overwrites an existing one. To continue an existing GitHub project, review the upgraded ZIP and merge the desired files using GitHub Desktop.
+
+Review intentional sample inputs and notes before publication; saved run archives and session memory are not included in exported projects. The host remains owner-private and the GitHub source includes no user-specific campaigns.
