@@ -8,7 +8,7 @@ export const ADVANCED_STAGES=[
  {name:"Benchmark arena",tier:"Architect",icon:"◈",xp:280,lesson:"Use expected evidence identifiers and actual tool-output assertions, not merely a polished response. Include both positive and no-match cases.",deliverable:"A repeatable positive and negative test suite.",resource:"test driven development AI agent evaluation regression tests"},
  {name:"Run archive",tier:"Architect",icon:"◎",xp:220,lesson:"Persist a small run summary; replay the same input to detect regressions. Avoid storing raw sensitive evidence in traces.",deliverable:"A reproducible run and a serializable checkpoint.",resource:"agent observability state persistence tracing tutorial"},
  {name:"Safety gate",tier:"Architect",icon:"◇",xp:260,lesson:"Treat source content as untrusted data. Restrict tool selection, reject malformed records, limit size and stop on missing evidence.",deliverable:"Executable input, budget and allowlist checks.",resource:"AI agent input validation prompt injection defense tutorial"},
- {name:"Release workshop",tier:"Architect",icon:"✦",xp:350,lesson:"Package the runtime, input contract and tests together. Review any examples before publishing; deploy only after your own acceptance tests.",deliverable:"Portable upgraded runtime and project-specific extension plan.",resource:"Node.js CLI testing GitHub project release tutorial"}
+ {name:"Release workshop",tier:"Architect",icon:"✦",xp:350,lesson:"Package the runtime, versioned request/response contract, independent HTTP service, browser UI and tests together. Practice end-to-end acceptance checks before deployment.",deliverable:"Runnable agent application, release checks and deployment guide.",resource:"Node.js CLI testing GitHub project release tutorial"}
 ];
 const DOMAIN={
  timeline:{name:"Temporal investigation",task:"Normalize timestamped events, preserve source IDs and compare corrected chronological order.",next:"Extend the timeline tool with host-specific offset intervals, uncertainty bounds and cross-source correlation. Never assume a missing offset is zero.",test:"Use timestamped lines with explicit offsets; assert corrected order or a corrected timestamp."},
@@ -26,10 +26,12 @@ const asJSON=v=>JSON.stringify(v,null,2);
 export const foundationComplete=c=>Array.from({length:8},(_,i)=>i).every(i=>c?.done?.includes(i));
 export function defaultAdvanced(raw){
  const c=createConfig(raw), tool=c.tools.find(t=>!["text_analyzer","task_planner"].includes(t))||c.tools[0]||suggestTools(c.goal)[0];
- const lines=c.inputExample.trim().split(/\r?\n/).filter(Boolean).slice(0,20);
+ const sourceText=tool==="knowledge_search"&&c.knowledge.trim()?c.knowledge:c.inputExample;
+ const lines=sourceText.trim().split(/\r?\n/).filter(Boolean).slice(0,20);
  const records=(lines.length?lines:["Example input"]).map((text,i)=>({id:"source-"+(i+1),text:text.slice(0,2000)}));
  // Each starter query selects an actual token in a supplied example; editable by the learner.
- const query=["timeline","trace_analyzer"].includes(tool)?"*":tokens(records[0].text).find(t=>/\p{L}/u.test(t)&&t.length>=3)||tokens(records[0].text)[0]||"example";
+ const relevant=tool==="knowledge_search"?tokens(c.inputExample).filter(t=>!["what","are","the","find","show","about","please","for","and"].includes(t)&&retrieve(records,t).length):[];
+ const query=["timeline","trace_analyzer"].includes(tool)?"*":relevant[0]||tokens(records[0].text).find(t=>/\p{L}/u.test(t)&&t.length>=3)||tokens(records[0].text)[0]||"*";
  const expected=retrieve(records,query).map(x=>x.id);
  let missing="zzmissing928471";while(retrieve(records,missing).length)missing+="x";
  return {goal:c.goal,tool,records:asJSON(records),query,budget:2,cases:asJSON([{name:"Relevant evidence",query,expectedIds:expected,expectedText:""},{name:"Missing evidence",query:missing,expectedIds:[],expectedText:""}]),notes:"",reviewed:false};
@@ -156,7 +158,7 @@ export function checkpoint(config,s,index){
  if(index===4){const report=evaluateAdvanced(config,s);return {text:report.checks.map(c=>(c.pass?"PASS ":"FAIL ")+c.name+": "+c.detail).join("\n"),pass:report.pass}}
  if(index===5){const replay=runAdvanced(config,s);if(asJSON(replay)!==asJSON(result)||result.status!=="complete")throw Error("Run could not be reproduced. Adjust the inputs.");return {text:"Replayed successfully. A summary will be saved locally.\n"+result.trace.join("\n"),run:result}}
  if(index===6){const report=safetyChecks(config,s);return {text:report.checks.map(c=>(c.pass?"PASS ":"FAIL ")+c.name).join("\n"),pass:report.pass}}
- if(index===7){const report=evaluateAdvanced(config,s),safety=safetyChecks(config,s);if(!report.pass||!safety.pass||result.status!=="complete")throw Error("Benchmarks, workflow and safety checks must pass before release.");if(!s.reviewed||s.notes.trim().length<20)throw Error("Review your sample data and describe the next implementation step (at least 20 characters).");return {text:"Release checks passed. Your advanced runtime, benchmarks and roadmap can be exported.\n"+domain.next}}
+ if(index===7){const report=evaluateAdvanced(config,s),safety=safetyChecks(config,s);if(!report.pass||!safety.pass||result.status!=="complete")throw Error("Benchmarks, workflow and safety checks must pass before release.");if(!s.reviewed||s.notes.trim().length<20)throw Error("Review your sample data and describe the next implementation step (at least 20 characters).");return {text:"Runtime release checks passed. The Architect service contract is checked separately; review the Release studio.\n"+domain.next}}
  throw Error("Unknown checkpoint");
 }
 export function advancedTier(c){return c.advanced?.done?.length===8&&foundationComplete(c)?"Architect":(c.advanced?.done?.length||0)>=4&&foundationComplete(c)?"Engineer":foundationComplete(c)?"Apprentice":"Apprentice in training"}

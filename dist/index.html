@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Learn agent engineering by building and testing your own AI agent, one quest at a time.">
-<title>AgentCraft Academy · Your agent engineering adventure</title>
+<title>AgentCraft Academy · Agent engineering workshop</title>
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./workshop.css">
 </head>
 <body>
 <div class="shell">
@@ -16,6 +17,7 @@
 <button data-nav="roadmap" class="nav"><span>◈</span> Quest map <span class="nav-count" id="nav-progress">0/8</span></button>
 <button data-nav="advanced" class="nav"><span>✦</span> Advanced path <span class="nav-count" id="advanced-progress">0/8</span></button>
 <button data-nav="playground" class="nav"><span>▷</span> Agent lab</button>
+<button data-nav="release" class="nav"><span>▣</span> Release studio</button>
 <button data-nav="export" class="nav"><span>↗</span> Launch bay</button>
 </nav>
 <div class="nav-label">YOUR CAMPAIGNS</div>
@@ -35,4 +37,5 @@
 <dialog id="modal"><div id="modal-content"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="./app.mjs"></script>
+<script type="module" src="./motion.mjs"></script>
 </body></html>

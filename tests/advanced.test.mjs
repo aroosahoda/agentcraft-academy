@@ -57,12 +57,12 @@ test("eight advanced checkpoints execute; benchmarks require real output asserti
 test("advanced export executes independently with tests and summary persistence",async()=>{
  const original=globalThis.fetch;globalThis.fetch=async url=>({ok:true,text:()=>readFile(url,"utf8")});let files;
  try{files=await makeAdvancedFiles(config,{settings:settings(),done:[0,1,2,3,4,5,6,7],runs:[{at:"private-run",sourceIds:["source-2"],trace:["private-history"]}]})}finally{globalThis.fetch=original}
- assert.equal(Object.keys(files).length,13);assert.ok(files["ROADMAP.md"].includes("cross-source correlation"));assert.ok(!files["advanced.json"].includes("private-history"));
+ assert.equal(Object.keys(files).length,22);assert.ok(files["ROADMAP.md"].includes("cross-source correlation"));assert.ok(!files["advanced.json"].includes("private-history"));
  const dir=await mkdtemp(join(tmpdir(),"agentcraft-advanced-test-"));
  try{for(const [name,content] of Object.entries(files))await writeFile(join(dir,name),content);
   const result=await exec(process.execPath,["advanced-cli.mjs","--save-summary","summary.json"],{cwd:dir});assert.equal(JSON.parse(result.stdout).status,"complete");assert.equal(JSON.parse(await readFile(join(dir,"summary.json"),"utf8")).status,"complete");
   assert.ok(!JSON.parse(await readFile(join(dir,"summary.json"),"utf8")).output);
   const env={...process.env};delete env.NODE_TEST_CONTEXT;
-  const tested=await exec(process.execPath,["--test","--test-reporter=tap"],{cwd:dir,env});assert.match(tested.stdout,/# pass 5/);assert.ok((await zipFiles(files).arrayBuffer()).byteLength>20000);
+  const tested=await exec(process.execPath,["--test","--test-reporter=tap"],{cwd:dir,env});assert.match(tested.stdout,/# pass 8/);assert.ok((await zipFiles(files).arrayBuffer()).byteLength>20000);
  }finally{await rm(dir,{recursive:true,force:true})}
 });

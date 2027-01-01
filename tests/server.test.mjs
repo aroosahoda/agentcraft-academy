@@ -11,6 +11,7 @@ test("local server serves the application and rejects cross-origin or malformed 
   const info=await fetch(origin+"/api/info");assert.deepEqual(await info.json(),{local:true});
   const page=await fetch(origin);assert.equal(page.status,200);assert.match(await page.text(),/AgentCraft Academy/);
   const module=await fetch(origin+"/engine.mjs");assert.equal(module.status,200);assert.match(module.headers.get("content-type"),/javascript/);
+  for(const path of ["/workshop.css","/motion.mjs","/release.mjs"]){const asset=await fetch(origin+path);assert.equal(asset.status,200);assert.ok((await asset.text()).length>100)}
   const rejected=await fetch(origin+"/api/publish",{method:"POST",headers:{"Content-Type":"application/json","Origin":"https://malicious.example"},body:"{}"});assert.equal(rejected.status,403);
   const invalid=await fetch(origin+"/api/publish",{method:"POST",headers:{"Content-Type":"application/json","Origin":origin},body:JSON.stringify({name:"../bad",confirmed:true,public:false,files:{}})});assert.equal(invalid.status,400);
   const ollama=await fetch(origin+"/api/ollama",{method:"POST",headers:{"Content-Type":"application/json","Origin":origin},body:JSON.stringify({prompt:"hi",model:"invalid model"})});assert.equal(ollama.status,400);

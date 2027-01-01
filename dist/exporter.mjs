@@ -79,9 +79,17 @@ export async function downloadAgent(config){const files=await makeAgentFiles(con
 
 // Optional upgraded project. The original foundation export remains unchanged.
 export async function makeAdvancedFiles(config,advanced){
- const {advancedRoadmap,cleanAdvanced}=await import("./advanced.mjs");
+ const {advancedRoadmap,cleanAdvanced,checkpoint}=await import("./advanced.mjs");
  const a=cleanAdvanced(advanced,config);
  if(a.done.length<4)throw Error("Complete the Engineer tier before exporting an upgraded project.");
+ // Revalidate the actual artifacts, not only saved progress flags.
+ for(let i=0;i<4;i++)checkpoint(config,a.settings,i);
+ if(a.done.length>=5&&checkpoint(config,a.settings,4).pass===false)throw Error("Benchmarks must pass before export. Return to Benchmark arena.");
+ const architect=a.done.length===8;
+ if(architect){
+  const {releaseChecks}=await import("./release.mjs"),report=releaseChecks(config,a.settings);
+  if(!report.pass)throw Error("Architect release checks failed. Return to Release workshop: "+report.checks.filter(c=>!c.pass).map(c=>c.name).join(", "));
+ }
  const files=await makeAgentFiles(config);
  files["advanced.mjs"]=await fetch(new URL("./advanced.mjs",import.meta.url)).then(r=>{if(!r.ok)throw Error("Advanced runtime source unavailable");return r.text()});
  files["advanced.json"]=JSON.stringify({settings:a.settings,benchmarkReady:a.done.length>=5},null,2)+"\n";
@@ -110,8 +118,42 @@ test("advanced workflow executes",()=>{const r=runAdvanced(config,settings);asse
 test("advanced safety checks",()=>assert.ok(safetyChecks(config,settings).pass));
 test("learner benchmarks",{skip:!benchmarkReady},()=>{const r=evaluateAdvanced(config,settings);assert.ok(r.pass,JSON.stringify(r.checks))});
 `;
- const pkg=JSON.parse(files["package.json"]);pkg.version=a.done.length===8?"1.0.0":"0.2.0";pkg.scripts.advanced="node advanced-cli.mjs";files["package.json"]=JSON.stringify(pkg,null,2)+"\n";
+ const pkg=JSON.parse(files["package.json"]);pkg.version=architect?"1.0.0":"0.2.0";pkg.scripts.advanced="node advanced-cli.mjs";
+ if(architect){
+  for(const [name,source] of Object.entries({"release.mjs":"release.mjs","release-server.mjs":"release-server.mjs","release-ui.html":"release-ui.html","release-ui.css":"release-ui.css","release-ui.mjs":"release-ui.mjs","service.test.mjs":"release-smoke-template.mjs"})){
+   files[name]=await fetch(new URL("./"+source,import.meta.url)).then(r=>{if(!r.ok)throw Error("Release source unavailable: "+source);return r.text()});
+  }
+  files["Dockerfile"]="FROM node:22-alpine\nWORKDIR /app\nCOPY --chown=node:node . .\nUSER node\nENV HOST=0.0.0.0 PORT=8080\nEXPOSE 8080\nCMD [\"node\", \"release-server.mjs\"]\n";
+  files[".dockerignore"]="node_modules\n.git\n.env\n.env.*\n*.log\n*summary.json\n";
+  files["RELEASE.md"]=`# Architect release
+
+## Acceptance checklist
+- Run npm test. The standalone HTTP smoke tests cover the evidence workflow, abstention, malformed requests and authorization.
+- Run npm run serve and open http://127.0.0.1:8787. Load the reviewed local example, then run a new request.
+- Try a missing-evidence query. The agent must abstain.
+- Review agent.json, advanced.json, and ROADMAP.md before publishing. They include intentional example data and notes.
+
+## API
+GET /healthz returns service status.
+GET /api/meta describes the configured agent.
+POST /api/run accepts { "records": [{"id":"source-1","text":"Evidence"}], "query":"*", "mode":"offline" }.
+GET /api/sample returns the configured example only in loopback mode; it is disabled on hosted interfaces.
+GET /api/contract describes request and response states.
+The result contains status, matching source IDs, observations, output, trace, request ID and metrics. Status needs-evidence or needs-review is a normal result, not successful evidence.
+
+## Optional local explanation
+Start Ollama, pull the model in agent.json, and set ALLOW_OLLAMA=1 before npm run serve. Select the Ollama explanation mode in the web interface. The explanation is advisory, its cited IDs are checked against actual observations, and it cannot control tools. It may still be incorrect. The deterministic output always remains visible. The hosted mode disables Ollama.
+
+## Deploy with a container or Node host
+The service binds to 127.0.0.1 by default. For deployment use HOST=0.0.0.0 and a platform-assigned PORT. Set APP_TOKEN to a strong unique secret of at least 16 characters in the host's environment (never Git). The UI accepts this bearer token without persisting it. Requests to /api/run, /api/sample and /api/contract require the token when configured. The public UI and agent metadata remain visible. Use HTTPS and review the metadata before hosting. The bundled Dockerfile uses a non-root Node process. Build with docker build -t my-agent . and run with a securely supplied APP_TOKEN environment variable and port mapping.
+ 
+This is a bounded release candidate, not an enterprise security certification. Add host-level rate limiting, authentication appropriate to your users, observability, domain-specific evaluation and any needed integrations before a real production launch. No request data is persisted or logged by the exported service. Do not use sensitive information in the Academy or public examples.
+`;
+  pkg.scripts.serve="node release-server.mjs";pkg.scripts.verify="node --test";
+ }
+ files["package.json"]=JSON.stringify(pkg,null,2)+"\n";
  files["README.md"]+="\n## Advanced workshop\n\nThe Engineer/Architect export adds an offline, bounded, source-aware workflow to the original agent. The original Ollama CLI is unchanged. It does not implement arbitrary integrations or automatically infer new domain algorithms. See ROADMAP.md for your next coding tasks.\n\n```sh\nnpm run advanced\nnpm run advanced -- --file records.json --query \"search terms\"\nnpm run advanced -- --save-summary run-summary.json\nnpm test\n```\n\nInput file: JSON array of 1–20 objects with unique id and text fields. The advanced runtime uses lexical retrieval and fixed allowlisted tools, not an LLM. Write domain-specific tests as you extend advanced.mjs. The source IDs show which records were passed to tools, not automatic verification of every claim. Review agent.json, advanced.json and ROADMAP.md before sharing: these files include your intentionally configured sample data and learning notes, not past session logs.\n";
+ if(architect)files["README.md"]+="\n## Architect application\n\nRun `npm test`, then `npm run serve` and open http://127.0.0.1:8787. The standalone browser UI and versioned JSON API run your actual advanced workflow. Optional local Ollama explanations, token-protected hosted mode, and a Dockerfile are included. See RELEASE.md for API, deployment and security instructions.\n";
  return files;
 }
 export async function downloadAdvanced(config,advanced){

@@ -178,7 +178,7 @@ After completing the eight Apprentice quests, select **Advanced path** or **Cont
 | --- | --- | --- |
 | Apprentice | Blueprint through Launch | An independently runnable foundational agent |
 | Engineer | Data forge, Domain workshop, Evidence vault, Adaptive workflow | A source-aware runtime with validated structured inputs, domain tool, retrieval and a bounded controller |
-| Architect | Benchmark arena, Run archive, Safety gate, Release workshop | A repeatable test suite, local run summaries, input and tool-limits checks and a reviewed release |
+| Architect | Benchmark arena, Run archive, Safety gate, Release workshop | A benchmark suite, local run summaries, safety checks, browser app, JSON API and deployment package |
 
 The advanced path selects a domain from your campaign tools and uses your objective and data. You may change the target capability and tool, subject to the allowlisted toolkit. Each lesson has a domain-specific practice task, learning-resource search, runnable checkpoint and XP; later quests unlock after successful checks. Editing an earlier artifact invalidates dependent progress. All campaign settings, samples and run summaries are browser-local. Use synthetic inputs and the backup tool before changing browsers or machines.
 
@@ -193,6 +193,25 @@ npm run advanced -- --save-summary run-summary.json
 npm test
 ```
 
-The advanced lab runs the same offline module right inside the browser. The original foundation CLI still supports optional local Ollama. The advanced path uses deterministic retrieval and conditional routing, not an autonomous LLM or custom code executing in the browser. The exported roadmap guides additional domain coding, integration and deployment rather than claiming to implement them automatically. Engineer exports have a benchmark test skipped until Benchmark arena is passed; Architect exports include the learner's benchmark test. Publishing the advanced bundle via GitHub CLI is optional, requires explicit review, creates a new repository, and never overwrites an existing one. To continue an existing GitHub project, review the upgraded ZIP and merge the desired files using GitHub Desktop.
+The advanced lab runs the same offline module right inside the browser. The original foundation CLI still supports optional local Ollama. The advanced path uses deterministic retrieval and conditional routing, not an autonomous LLM or custom code executing in the browser. The exported roadmap guides additional domain coding and integrations rather than claiming to implement arbitrary custom tools automatically. Engineer exports have a benchmark test skipped until Benchmark arena is passed; Architect exports include the learner's benchmark test. Publishing the advanced bundle via GitHub CLI is optional, requires explicit review, creates a new repository, and never overwrites an existing one. To continue an existing GitHub project, review the upgraded ZIP and merge the desired files using GitHub Desktop.
 
 Review intentional sample inputs and notes before publication; saved run archives and session memory are not included in exported projects. The host remains owner-private and the GitHub source includes no user-specific campaigns.
+
+## Architect release studio (v0.3)
+
+After all 16 quests, **Release studio** runs a seven-check acceptance gate and lets you rehearse the actual versioned request/response contract using the same runtime used in the exported HTTP service. Review the records, output, source IDs, observations and metrics, then download the Architect ZIP.
+
+The Architect export adds a standalone HTTP server, a browser client, a service smoke suite, a Dockerfile and a release guide. Extract the ZIP and run:
+
+```sh
+npm run verify
+npm run serve
+```
+
+Open http://127.0.0.1:8787. Use the synthetic sample, or send your own structured records with a query. The API exposes `GET /healthz`, `GET /api/meta`, `GET /api/contract` and `POST /api/run`. It abstains rather than inventing evidence on no-match requests, bounds tool calls and rejects unapproved configuration fields. The browser lab is a rehearsal; the exported service is the actual HTTP implementation. Learner data and summary archives remain local unless explicitly included in the exported configuration.
+
+Offline mode is the default. Optional local Ollama explanations require `ALLOW_OLLAMA=1`, an installed configured model, and a loopback bind. The model explains the deterministic observations; it cannot invoke tools or override results. Source IDs are structurally validated, not semantic proof. For remote deployment, follow the generated RELEASE.md, configure a strong APP_TOKEN and use HTTPS. Remote mode disables the sample endpoint and Ollama. The package is a tested starting point, not a complete multi-user production security system.
+
+### Interface
+
+The workshop uses native CSS and Web Animations API: staggered screen entrances, cursor-lit cards, a live campaign workflow preview and subtle transitions. Motion patterns are inspired by Motion Primitives and Magic UI; no UI framework, remote animation package or required external service was added. Reduced-motion preferences are respected and the layout adapts to small screens.

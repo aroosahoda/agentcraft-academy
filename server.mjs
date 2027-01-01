@@ -13,6 +13,7 @@ const origin="http://127.0.0.1:"+port,allowedHosts=new Set(["127.0.0.1:"+port,"l
 const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8"};
 const exportNames=new Set(["agent.json","engine.mjs","package.json","agent.mjs","agent.test.mjs","README.md","example.txt",".gitignore"]);
 const advancedExportNames=new Set([...exportNames,"advanced.mjs","advanced.json","advanced-cli.mjs","advanced.test.mjs","ROADMAP.md"]);
+const architectExportNames=new Set([...advancedExportNames,"release.mjs","release-server.mjs","release-ui.html","release-ui.css","release-ui.mjs","service.test.mjs","Dockerfile",".dockerignore","RELEASE.md"]);
 function json(res,status,payload){res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});res.end(JSON.stringify(payload))}
 async function body(req){if(!String(req.headers["content-type"]||"").startsWith("application/json"))throw Error("JSON body required");const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>1_000_000)throw Error("Request too large");chunks.push(chunk)}return JSON.parse(Buffer.concat(chunks).toString("utf8"))}
 async function command(file,args,cwd,timeout=90000){return exec(file,args,{cwd,timeout,maxBuffer:1024*1024,windowsHide:true,env:{...process.env,GH_PROMPT_DISABLED:"1",GIT_TERMINAL_PROMPT:"0"}})}
@@ -35,7 +36,7 @@ const server=createServer(async(req,res)=>{
   if(method==="POST"&&url.pathname==="/api/publish"){
    const {name,public:visible,files,confirmed}=await body(req);
    if(confirmed!==true||typeof name!=="string"||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(name)||typeof visible!=="boolean")return json(res,400,{error:"Invalid repository name or missing confirmation"});
-   if(!files||typeof files!=="object"||Array.isArray(files)||![exportNames,advancedExportNames].some(names=>Object.keys(files).length===names.size&&Object.keys(files).every(k=>names.has(k)&&typeof files[k]==="string")))return json(res,400,{error:"Unexpected export files"});
+   if(!files||typeof files!=="object"||Array.isArray(files)||![exportNames,advancedExportNames,architectExportNames].some(names=>Object.keys(files).length===names.size&&Object.keys(files).every(k=>names.has(k)&&typeof files[k]==="string")))return json(res,400,{error:"Unexpected export files"});
    const login=await ghUser();if(!login)return json(res,401,{error:"Run gh auth login in your terminal first."});
    const destination=login+"/"+name;const work=await mkdtemp(join(tmpdir(),"agentcraft-"));
    try{
